@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sổ Booking">
+<meta name="theme-color" content="#5e1f2f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Sổ Booking · Nhung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f4ee,#16100f);--card:light-dark(#fffdf9,#211817);--ink:light-dark(#241a1a,#f2e9e2);
+--mute:light-dark(#7a6a66,#b3a29c);--line:light-dark(#eadfd5,#3a2b29);--wine:light-dark(#5e1f2f,#d98a9c);
+--wineBg:light-dark(#5e1f2f,#3d1520);--gold:light-dark(#a9824a,#d4b07a);--goldBg:light-dark(#f4ead9,#2e2416);
+--ok:light-dark(#2f6b4f,#7fc7a2);--warn:light-dark(#a3471b,#f0a07a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.1;margin:0}
+header{background:var(--wineBg);color:#f8efe6;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 0}
+header .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;max-width:1180px;margin:auto}
+header h1{font-size:clamp(30px,5vw,44px)}header small{color:#e4c99f;font-size:13px;letter-spacing:.02em}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:#ffffff1f;color:#f8efe6;border:0;border-radius:10px;font:inherit;font-size:14px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:14px auto 0}
+nav button{flex:none;background:none;border:0;color:#e9d9cf;font:inherit;font-weight:500;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--wine)}
+main{max-width:1180px;margin:auto;padding:20px max(4vw,16px) calc(90px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.btn{border:0;border-radius:12px;font:inherit;font-weight:600;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--wineBg);color:#fbf1ea}
+.btn.gold{background:var(--gold);color:#1c1410}.btn.ghost{background:none;color:var(--wine);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 24px #0004;padding:14px 22px}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:26px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(26px,4vw,34px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}.kpi.main{background:var(--wineBg);color:#fbf1ea;border:0}.kpi.main span{color:#e4c99f}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.monthbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.monthbar h2{font-size:30px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:22px;border-radius:6px;background:var(--goldBg);position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--wineBg);border-radius:6px}
+.bar .t i.p{background:var(--gold);inset:auto auto 0 0;height:8px}
+.bar em{font-style:normal;white-space:nowrap;color:var(--mute)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rem{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rem:first-of-type{border-top:0}
+.rem .d{text-align:center;border-radius:12px;background:var(--goldBg);padding:6px 2px;font-size:12px;color:var(--mute)}
+.rem .d b{display:block;font-size:20px;color:var(--ink);font-family:"Cormorant Garamond",serif}
+.rem.soon .d{background:var(--wineBg);color:#e4c99f}.rem.soon .d b{color:#fff}
+.rem p{margin:0;font-size:15px}.rem small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--goldBg);color:var(--ink);white-space:nowrap}
+.tag.w{background:var(--wineBg);color:#fbf1ea}.tag.ok{background:var(--ok);color:#fff}.tag.x{background:var(--line);color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--goldBg)}
+.scroll{overflow-x:auto}
+.empty{color:var(--mute);text-align:center;padding:28px 10px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 12px;margin-bottom:12px}
+.f.three{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin:0 0 14px;background:var(--card)}
+legend{font-weight:600;color:var(--wine);padding:0 6px;font-size:15px}
+.sheet{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet{align-items:center}.panel{border-radius:22px}}
+.ph{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:14px}
+.ph h2{font-size:28px}
+.scan{background:var(--goldBg);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+.calc{display:flex;justify-content:space-between;background:var(--wineBg);color:#fbf1ea;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.calc b{font-family:"Cormorant Garamond",serif;font-size:24px}
+.hint{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}
+.toast.on{opacity:1}
+.status{background:var(--goldBg);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:none}.status.on{display:block}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 14px}
+.search{max-width:320px}
+.lock{position:fixed;inset:0;z-index:50;background:var(--wineBg);color:#f8efe6;display:none;align-items:center;justify-content:center;padding:24px}
+.lock.on{display:flex}
+.lock .box{width:min(360px,100%);text-align:center}
+.lock h1{font-size:40px;margin:6px 0 4px}.lock p{color:#e4c99f;margin:0 0 18px;font-size:15px}
+.lock input{text-align:center;font-size:28px;letter-spacing:.4em;background:#ffffff14;color:#fff;border-color:#ffffff40;margin-bottom:12px}
+.lock .err{color:#f6b5a0;min-height:1.4em;font-size:14px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="lock on" id="lock"><div class="box">
+  <small>Travel &amp; Stay by Nhung</small>
+  <h1>Sổ Booking</h1>
+  <p id="lockMsg">Đang mở sổ…</p>
+  <form id="fPin" hidden><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-label="Mã PIN 6 số"><button class="btn gold" style="width:100%">Mở sổ</button></form>
+  <div class="err" id="pinErr"></div>
+</div></div>
+
+<header>
+  <div class="top"><div><small>Travel &amp; Stay by Nhung</small><h1>Sổ Booking</h1></div>
+    <div class="hbtns"><button class="hbtn" id="reload" aria-label="Tải lại">↻ Tải lại</button><a class="hbtn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Google Sheet</a></div></div>
+  <nav role="tablist">
+    <button role="tab" data-v="home" aria-selected="true">Tổng quan</button>
+    <button role="tab" data-v="bookings" aria-selected="false">Booking</button>
+    <button role="tab" data-v="customers" aria-selected="false">Khách hàng</button>
+    <button role="tab" data-v="report" aria-selected="false">Báo cáo tháng</button>
+  </nav>
+</header>
+
+<main>
+  <div class="status" id="status"></div>
+
+  <section class="view on" id="v-home">
+    <div class="monthbar"><h2 id="homeMonth">Tháng này</h2><span class="tag" id="homeCount"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid two">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2>Lịch nhắc</h2>
+          <select id="remWin" style="width:auto"><option value="3">3 ngày tới</option><option value="7" selected>7 ngày tới</option><option value="30">30 ngày tới</option></select></div>
+        <div id="rems"></div>
+      </div>
+      <div class="card">
+        <h2>Dòng tiền 6 tháng</h2>
+        <div class="bars" id="flow"></div>
+        <div class="legend"><span><i style="background:var(--wineBg)"></i>Doanh thu</span><span><i style="background:var(--gold)"></i>Lãi</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-bookings">
+    <div class="monthbar"><input class="search" id="bq" placeholder="Tìm tên khách, dịch vụ, mã…"><select id="bm" style="width:auto"></select></div>
+    <div class="card scroll"><table class="stack"><thead><tr><th>Ngày chốt</th><th>Khách</th><th>Dịch vụ</th><th>Kênh</th><th class="n">Bán</th><th class="n">Lãi</th><th>Trạng thái</th></tr></thead><tbody id="btable"></tbody></table><div class="empty" id="bempty">Chưa có booking nào. Bấm “+ Booking mới” để bắt đầu.</div></div>
+  </section>
+
+  <section class="view" id="v-customers">
+    <div class="monthbar"><input class="search" id="cq" placeholder="Tìm tên, SĐT…"><button class="btn ghost" id="addCust">+ Khách mới</button></div>
+    <div class="card scroll"><table class="stack"><thead><tr><th>Khách</th><th>SĐT</th><th>Sinh nhật</th><th class="n">Số chuyến</th><th class="n">Tổng chi</th><th class="n">Lãi mang lại</th></tr></thead><tbody id="ctable"></tbody></table><div class="empty" id="cempty">Chưa có khách nào.</div></div>
+  </section>
+
+  <section class="view" id="v-report">
+    <div class="monthbar"><h2 id="rTitle">Báo cáo</h2><select id="rm" style="width:auto"></select></div>
+    <div class="kpis" id="rkpis"></div>
+    <div class="grid two">
+      <div class="card"><h2>Chốt deal ở đâu</h2><div class="bars" id="rChannel"></div></div>
+      <div class="card"><h2>Loại sản phẩm</h2><div class="bars" id="rType"></div></div>
+      <div class="card"><h2>Nguồn hàng</h2><div class="bars" id="rSource"></div></div>
+      <div class="card"><h2>Điểm đến</h2><div class="bars" id="rDest"></div></div>
+    </div>
+  </section>
+</main>
+
+<button class="btn fab" id="newBooking">+ Booking mới</button>
+
+<div class="sheet" id="sBooking"><div class="panel">
+  <div class="ph"><h2 id="bTitle">Booking mới</h2><button class="btn ghost sm" data-close>Đóng</button></div>
+  <div class="scan">📷 <b>Có ảnh vé / xác nhận phòng?</b> Gửi ảnh vào chat Claude kèm chữ “nhập booking”, em đọc và nhập vào sổ giúp chị.</div>
+  <form id="fBooking">
+    <fieldset><legend>Khách hàng</legend>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><select id="b_cust"></select><button type="button" class="btn ghost" id="bNewCust" style="flex:none">+ Mới</button></div>
+      <div class="f"><div><label>Link Facebook của khách</label><input id="b_fb" placeholder="Dán link FB khách vào đây"></div>
+      <div><label>Zalo / SĐT khách</label><input id="b_zalo" placeholder="09… hoặc link Zalo"></div></div>
+      <p class="hint">Sửa ở đây là hồ sơ khách cũng được cập nhật.</p>
+    </fieldset>
+    <fieldset><legend>Deal</legend>
+      <div class="f"><div><label>Ngày chốt booking *</label><input type="date" id="b_date" required></div>
+      <div style="grid-column:span 2"><label>Dịch vụ / sản phẩm *</label><input id="b_service" required placeholder="VD: Regent Phú Quốc 3N2Đ – Pool Villa"></div></div>
+      <div class="f"><div><label>Loại</label><select id="b_type"></select></div><div><label>Điểm đến</label><input id="b_dest" list="l_dest" placeholder="Phú Quốc"></div></div>
+      <div class="f"><div><label>Chốt deal ở đâu</label><input id="b_channel" list="l_channel" placeholder="Threads, Zalo group…"></div><div><label>Nguồn hàng (lấy từ)</label><input id="b_source" list="l_source" placeholder="Vietrend, Must Go…"></div></div>
+      <div class="f"><div><label>Số khách</label><input type="number" id="b_pax" min="1" value="2" inputmode="numeric"></div><div><label>Trạng thái</label><select id="b_status"><option>Đã cọc</option><option>Đã thanh toán đủ</option><option>Hoàn tất</option><option>Huỷ</option></select></div></div>
+    </fieldset>
+    <fieldset><legend>Tiền</legend>
+      <div class="f"><div><label>Giá net (đối tác)</label><input id="b_net" inputmode="decimal" placeholder="VD: 8.500.000 hoặc 8.5tr"></div><div><label>Giá bán khách</label><input id="b_sell" inputmode="decimal" placeholder="VD: 9.800.000"></div></div>
+      <div class="f"><div><label>Hoa hồng phải chia (nếu có)</label><input id="b_comm" inputmode="decimal" placeholder="0"></div><div><label>Khách đã trả</label><input id="b_paid" inputmode="decimal" placeholder="Tiền cọc / đủ"></div></div>
+      <div class="calc"><span>Lãi booking này</span><b id="b_profit">0 ₫</b></div>
+      <div class="f"><div><label>Hạn trả tiền đối tác</label><input type="date" id="b_pdue"></div><div><label>Đã trả đối tác?</label><select id="b_ppaid"><option value="">Chưa trả</option><option value="1">Đã trả</option></select></div></div>
+    </fieldset>
+    <fieldset><legend>Lịch bay</legend>
+      <div class="f"><div><label>Mã đặt chỗ (PNR)</label><input id="b_pnr" placeholder="VD: ABC123" style="text-transform:uppercase"></div></div>
+      <div class="f three"><div><label>Ngày bay đi</label><input type="date" id="b_dDate"></div><div><label>Giờ</label><input type="time" id="b_dTime"></div><div><label>Số hiệu</label><input id="b_dFlight" placeholder="VN1233"></div></div>
+      <div class="f three"><div><label>Ngày bay về</label><input type="date" id="b_rDate"></div><div><label>Giờ</label><input type="time" id="b_rTime"></div><div><label>Số hiệu</label><input id="b_rFlight" placeholder="VN1236"></div></div>
+    </fieldset>
+    <fieldset><legend>Lưu trú</legend>
+      <div class="f"><div><label>Code xác nhận khách sạn / resort</label><input id="b_code" placeholder="VD: 87654321"></div></div>
+      <div class="f"><div><label>Check-in</label><input type="date" id="b_ci"></div><div><label>Check-out</label><input type="date" id="b_co"></div></div>
+      <div style="margin-bottom:12px"><label>Ghi chú</label><textarea id="b_note" placeholder="Yêu cầu đặc biệt, kỷ niệm cưới…"></textarea></div>
+    </fieldset>
+    <div class="row" style="justify-content:space-between"><button class="btn" type="submit">Lưu booking</button><button class="btn ghost" type="button" id="bDel" hidden>Xoá booking</button></div>
+  </form>
+</div></div>
+
+<div class="sheet" id="sCust"><div class="panel">
+  <div class="ph"><h2 id="cTitle">Khách mới</h2><button class="btn ghost sm" data-close>Đóng</button></div>
+  <div id="cProfile"></div>
+  <form id="fCust">
+    <fieldset><legend>Thông tin</legend>
+      <div class="f"><div style="grid-column:span 2"><label>Tên khách *</label><input id="c_name" required placeholder="Nguyễn Thu Trang"></div><div><label>Gọi khách là</label><select id="c_call"><option>chị</option><option>anh</option><option>em</option><option>cô</option><option>chú</option><option>bạn</option></select></div></div>
+      <div class="f"><div><label>Số điện thoại</label><input id="c_phone" inputmode="tel" placeholder="09…"></div><div><label>Sinh nhật</label><input type="date" id="c_bday"></div></div>
+      <div style="margin-bottom:12px"><label>Link Facebook</label><input id="c_fb" placeholder="https://facebook.com/…"></div>
+      <div class="f"><div><label>Zalo (SĐT hoặc link)</label><input id="c_zalo" placeholder="Để trống = dùng SĐT ở trên"></div><div><label>Thành phố</label><input id="c_city" placeholder="Hà Nội"></div></div>
+      <div style="margin-bottom:12px"><label>Sở thích / ghi chú riêng</label><textarea id="c_note" placeholder="Thích resort yên tĩnh, đi cùng 2 bé, ăn chay…"></textarea></div>
+    </fieldset>
+    <div class="row" style="justify-content:space-between"><button class="btn" type="submit">Lưu khách</button><button class="btn ghost" type="button" id="cDel" hidden>Xoá khách</button></div>
+  </form>
+</div></div>
+
+<datalist id="l_channel"></datalist><datalist id="l_source"></datalist><datalist id="l_dest"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const API="__API__";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TYPES=["Resort / Khách sạn","Vé máy bay","Vé điểm thưởng VNA","Visa","Phòng chờ sân bay","Thẻ Lotusmiles","Voucher / Combo","Khác"];
+const CHANNELS=["Threads","Facebook cá nhân","Fanpage","Group Facebook","TikTok","Zalo group","Zalo cá nhân","Khách cũ quay lại","Khách giới thiệu","Inbox Hà","Xiaohongshu"];
+const SOURCES=["Vietrend","Must Go","Code chủ Sun","Times Travel","Travel with us","Joy in trip","Summer trip","KS trực tiếp","Nguồn điểm VNA","Agent visa"];
+const DESTS=["Phú Quốc","Sapa","Hạ Long","Quảng Ninh","Nha Trang - Cam Ranh","Hồ Tràm","Đà Nẵng","Hà Nội","Trung Quốc","Châu Âu","Úc"];
+let customers={},bookings=[],editB=null,editC=null,fromBooking=false;
+let PIN='';try{PIN=localStorage.getItem('sb_pin')||''}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(n||0)).toLocaleString('vi-VN')+' ₫';
+const short=n=>{n=n||0;const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(1).replace('.0','')+' tỷ':a>=1e6?(n/1e6).toFixed(1).replace('.0','')+' tr':a>=1e3?Math.round(n/1e3)+'k':String(Math.round(n))};
+const parseM=v=>{v=String(v||'').trim().toLowerCase().replace(/\s/g,'');if(!v)return 0;let m=1;if(/(tr|m)$/.test(v)){m=1e6;v=v.replace(/(tr|m)$/,'')}else if(/k$/.test(v)){m=1e3;v=v.slice(0,-1)}
+  if(m>1)v=v.replace(',','.');else v=v.replace(/[.,]/g,'');const n=parseFloat(v);return isNaN(n)?0:Math.round(n*m)};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const parseD=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const d=parseD(s);return d?pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear():''};
+const ym=s=>(s||'').slice(0,7);
+const ymLabel=k=>{const[y,m]=k.split('-');return 'Tháng '+Number(m)+'/'+y};
+const profit=b=>(b.sell||0)-(b.net||0)-(b.comm||0);
+const live=b=>b.status!=='Huỷ';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const status=(t)=>{const e=$('#status');e.textContent=t||'';e.classList.toggle('on',!!t)};
+const custName=id=>customers[id]?.name||'(khách chưa lưu)';
+const given=n=>{const p=String(n||'').trim().split(/\s+/);return p[p.length-1]||''};
+
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));});
+$$('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.closest('.sheet')));
+function openSheet(s){s.classList.add('on');s.querySelector('.panel').scrollTop=0}
+function closeSheet(s){s.classList.remove('on');if(s.id==='sCust'&&fromBooking){fromBooking=false}}
+$('#b_type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+const fillList=(id,base,field)=>{const set=new Set(base);bookings.forEach(b=>b[field]&&set.add(b[field]));$(id).innerHTML=[...set].map(x=>`<option value="${esc(x)}">`).join('')};
+
+function monthKeys(){const set=new Set([ym(iso(today()))]);bookings.forEach(b=>b.date&&set.add(ym(b.date)));return [...set].sort().reverse()}
+function fillMonths(){const ks=monthKeys();for(const id of ['#bm','#rm']){const cur=$(id).value;$(id).innerHTML=(id==='#bm'?'<option value="">Tất cả tháng</option>':'')+ks.map(k=>`<option value="${k}">${ymLabel(k)}</option>`).join('');if(cur&&[...$(id).options].some(o=>o.value===cur))$(id).value=cur;else if(id==='#rm')$(id).value=ks[0]}}
+
+function render(){fillMonths();fillList('#l_channel',CHANNELS,'channel');fillList('#l_source',SOURCES,'source');fillList('#l_dest',DESTS,'dest');renderHome();renderBookings();renderCustomers();renderReport();fillCustSelect()}
+function monthStats(k){const list=bookings.filter(b=>ym(b.date)===k&&live(b));const s={n:list.length,rev:0,pr:0,paid:0,owe:0,due:0};
+  list.forEach(b=>{s.rev+=b.sell||0;s.pr+=profit(b);s.paid+=b.paid||0;s.owe+=Math.max(0,(b.sell||0)-(b.paid||0));});
+  bookings.filter(b=>live(b)&&!b.ppaid&&b.net).forEach(b=>s.due+=b.net);return{list,s}}
+function kpiHTML(s,withDue){return `<div class="kpi main"><span>Doanh thu</span><b>${short(s.rev)}</b></div><div class="kpi"><span>Lãi</span><b>${short(s.pr)}</b></div><div class="kpi"><span>Khách đã trả</span><b>${short(s.paid)}</b></div><div class="kpi"><span>Khách còn nợ</span><b>${short(s.owe)}</b></div>`+(withDue?`<div class="kpi"><span>Chưa trả đối tác (tất cả)</span><b style="color:var(--warn)">${short(s.due)}</b></div>`:'')}
+function renderHome(){const k=ym(iso(today()));const{s}=monthStats(k);$('#homeMonth').textContent=ymLabel(k);$('#homeCount').textContent=s.n+' booking';$('#kpis').innerHTML=kpiHTML(s,true);
+  const ks=[];const d=today();d.setDate(1);for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ks.push(iso(x).slice(0,7))}
+  const data=ks.map(k=>monthStats(k).s);const max=Math.max(1,...data.map(x=>x.rev));
+  $('#flow').innerHTML=ks.map((k,i)=>`<div class="bar"><span>T${Number(k.slice(5))}/${k.slice(2,4)}</span><div class="t"><i style="width:${data[i].rev/max*100}%"></i><i class="p" style="width:${Math.max(0,data[i].pr)/max*100}%"></i></div><em>${short(data[i].rev)} · lãi ${short(data[i].pr)}</em></div>`).join('');
+  renderRems()}
+function events(){const ev=[];bookings.filter(live).forEach(b=>{const c=customers[b.cust]||{};
+  if(b.dDate)ev.push({date:b.dDate,kind:'Bay đi',b,c,txt:`${b.dFlight||''} ${b.dTime||''}`.trim(),msg:'trip'});
+  if(b.rDate)ev.push({date:b.rDate,kind:'Bay về',b,c,txt:`${b.rFlight||''} ${b.rTime||''}`.trim(),msg:'back'});
+  if(b.ci)ev.push({date:b.ci,kind:'Check-in',b,c,txt:b.code?'Code '+b.code:'',msg:'trip'});
+  if(b.co)ev.push({date:b.co,kind:'Check-out',b,c,txt:'',msg:'back'});
+  if(b.pdue&&!b.ppaid)ev.push({date:b.pdue,kind:'Trả đối tác',b,c,txt:(b.source||'')+' · '+money(b.net),msg:''});});
+  const t=today();Object.entries(customers).forEach(([id,c])=>{if(!c.bday)return;const bd=parseD(c.bday);if(!bd||isNaN(bd))return;let n=new Date(t.getFullYear(),bd.getMonth(),bd.getDate());if(n<t)n=new Date(t.getFullYear()+1,bd.getMonth(),bd.getDate());ev.push({date:iso(n),kind:'Sinh nhật',c:{...c,id},txt:'',msg:'bday'})});return ev}
+function msgFor(e){const call=e.c.call||'chị',nm=given(e.c.name);const C=call.charAt(0).toUpperCase()+call.slice(1);
+  if(e.msg==='bday')return `${C} ${nm} ơi, chúc mừng sinh nhật ${call}! 🎂 Chúc ${call} tuổi mới thật nhiều sức khoẻ, bình an và có thêm thật nhiều chuyến đi đẹp. Nhung luôn ở đây để lo những kỳ nghỉ thật chỉn chu cho ${call} ạ.\n— Travel & Stay by Nhung —`;
+  if(e.msg==='trip')return `${C} ${nm} ơi, Nhung nhắc ${call} lịch ${e.kind.toLowerCase()} ngày ${fmtD(e.date)}${e.txt?' ('+e.txt+')':''} – ${e.b.service}. ${C} chuẩn bị giấy tờ tuỳ thân giúp em nhé. Cần gì ${call} cứ nhắn Nhung bất cứ lúc nào. Chúc ${call} chuyến đi thật trọn vẹn ạ!\n— Travel & Stay by Nhung —`;
+  if(e.msg==='back')return `${C} ${nm} ơi, chuyến ${e.b.service} của ${call} thế nào ạ? Nhung mong được nghe cảm nhận của ${call}, và nếu có vài tấm ảnh đẹp thì cho em xin để lưu lại kỷ niệm nhé. Cảm ơn ${call} đã tin tưởng Nhung!\n— Travel & Stay by Nhung —`;return ''}
+let remList=[];
+function renderRems(){const win=+$('#remWin').value,t=today();remList=events().map(e=>({...e,diff:Math.round((parseD(e.date)-t)/864e5)})).filter(e=>e.diff>=(e.kind==='Trả đối tác'?-30:0)&&e.diff<=win).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#rems').innerHTML=remList.length?remList.map((e,i)=>{const d=parseD(e.date);const when=e.diff<0?`<span class="tag w">Quá hạn ${-e.diff} ngày</span>`:e.diff===0?'<span class="tag w">Hôm nay</span>':`<span class="tag${e.diff<=3?' w':''}">Còn ${e.diff} ngày</span>`;
+    return `<div class="rem${e.diff<=3?' soon':''}"><div class="d"><b>${pad(d.getDate())}</b>T${d.getMonth()+1}</div><div><p><b>${e.kind}</b> · ${esc(e.c.name||'')}</p><small>${esc(e.b?e.b.service:'')}${e.txt?' · '+esc(e.txt):''}</small><div style="margin-top:4px">${when}</div></div><div>${e.msg?`<button class="btn ghost sm" data-copy="${i}">Copy lời nhắn</button>`:`<button class="btn ghost sm" data-paid="${esc(e.b.id)}">Đã trả</button>`}</div></div>`}).join(''):'<div class="empty">Không có lịch nào trong khoảng này.</div>'}
+$('#remWin').onchange=renderRems;
+$('#rems').onclick=async ev=>{const c=ev.target.closest('[data-copy]'),p=ev.target.closest('[data-paid]');
+  if(c){const t=msgFor(remList[+c.dataset.copy]);try{await navigator.clipboard.writeText(t);toast('Đã copy lời nhắn')}catch{toast('Không copy được, chị giữ để chọn chữ nhé')}}
+  if(p){const b=bookings.find(b=>b.id===p.dataset.paid);if(b&&await saveDoc('bookings',b.id,{...b,ppaid:true}))toast('Đã đánh dấu trả đối tác')}};
+
+function stTag(s){return `<span class="tag ${s==='Huỷ'?'x':s==='Đã cọc'?'':s==='Hoàn tất'?'ok':'w'}">${esc(s)}</span>`}
+function renderBookings(){const q=$('#bq').value.trim().toLowerCase(),m=$('#bm').value;
+  const list=bookings.filter(b=>(!m||ym(b.date)===m)&&(!q||[custName(b.cust),b.service,b.pnr,b.code,b.dest,b.channel].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#btable').innerHTML=list.map(b=>`<tr data-b="${esc(b.id)}"><td>${fmtD(b.date)}</td><td>${esc(custName(b.cust))}</td><td>${esc(b.service)}<br><small style="color:var(--mute)">${esc(b.type||'')}${b.dest?' · '+esc(b.dest):''}</small></td><td>${esc(b.channel||'')}</td><td class="n">${money(b.sell)}</td><td class="n">${money(profit(b))}</td><td>${stTag(b.status)}</td></tr>`).join('');
+  $('#bempty').style.display=list.length?'none':'block'}
+$('#bq').oninput=renderBookings;$('#bm').onchange=renderBookings;
+$('#btable').onclick=e=>{const r=e.target.closest('[data-b]');if(r)openBooking(bookings.find(b=>b.id===r.dataset.b))};
+
+function custAgg(id){const l=bookings.filter(b=>b.cust===id&&live(b));return{n:l.length,spend:l.reduce((a,b)=>a+(b.sell||0),0),pr:l.reduce((a,b)=>a+profit(b),0),l}}
+function renderCustomers(){const q=$('#cq').value.trim().toLowerCase();const list=Object.entries(customers).filter(([,c])=>!q||[c.name,c.phone,c.city].join(' ').toLowerCase().includes(q)).map(([id,c])=>({id,c,a:custAgg(id)})).sort((x,y)=>y.a.spend-x.a.spend);
+  $('#ctable').innerHTML=list.map(({id,c,a})=>`<tr data-c="${esc(id)}"><td>${esc(c.name)}<br><small style="color:var(--mute)">${esc(c.city||'')}</small></td><td>${esc(c.phone||'')}</td><td>${c.bday?fmtD(c.bday).slice(0,5):''}</td><td class="n">${a.n}</td><td class="n">${money(a.spend)}</td><td class="n">${money(a.pr)}</td></tr>`).join('');
+  $('#cempty').style.display=list.length?'none':'block'}
+$('#cq').oninput=renderCustomers;
+$('#ctable').onclick=e=>{const r=e.target.closest('[data-c]');if(r)openCust(r.dataset.c)};
+
+function group(list,f){const m={};list.forEach(b=>{const k=b[f]||'(chưa ghi)';m[k]=m[k]||{rev:0,pr:0,n:0};m[k].rev+=b.sell||0;m[k].pr+=profit(b);m[k].n++});return Object.entries(m).sort((a,b)=>b[1].rev-a[1].rev)}
+function barsHTML(g){if(!g.length)return '<div class="empty">Chưa có số liệu.</div>';const max=Math.max(1,...g.map(x=>x[1].rev));return g.map(([k,v])=>`<div class="bar" style="grid-template-columns:minmax(0,8em) minmax(0,1fr) auto"><span title="${esc(k)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><div class="t"><i style="width:${v.rev/max*100}%"></i><i class="p" style="width:${Math.max(0,v.pr)/max*100}%"></i></div><em>${short(v.rev)} · lãi ${short(v.pr)} · ${v.n}</em></div>`).join('')}
+function renderReport(){const k=$('#rm').value;if(!k)return;const{list,s}=monthStats(k);$('#rTitle').textContent=ymLabel(k);
+  $('#rkpis').innerHTML=kpiHTML(s,false)+`<div class="kpi"><span>Số booking · lãi TB</span><b>${s.n} · ${short(s.n?s.pr/s.n:0)}</b></div>`;
+  $('#rChannel').innerHTML=barsHTML(group(list,'channel'));$('#rType').innerHTML=barsHTML(group(list,'type'));$('#rSource').innerHTML=barsHTML(group(list,'source'));$('#rDest').innerHTML=barsHTML(group(list,'dest'))}
+$('#rm').onchange=renderReport;
+
+const BF=['date','service','type','dest','channel','source','pax','status','pdue','pnr','dDate','dTime','dFlight','rDate','rTime','rFlight','code','ci','co','note'];
+const MF=['net','sell','comm','paid'];
+function fillCustSelect(sel){const s=$('#b_cust'),cur=sel??s.value;s.innerHTML='<option value="">— Chọn khách —</option>'+Object.entries(customers).sort((a,b)=>a[1].name.localeCompare(b[1].name,'vi')).map(([id,c])=>`<option value="${esc(id)}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('');s.value=cur||''}
+function syncCustFields(){const c=customers[$('#b_cust').value]||{};$('#b_fb').value=c.fb||'';$('#b_zalo').value=c.zalo||c.phone||''}
+$('#b_cust').onchange=syncCustFields;
+function calcProfit(){const p=parseM($('#b_sell').value)-parseM($('#b_net').value)-parseM($('#b_comm').value);$('#b_profit').textContent=money(p);$('#b_profit').style.color=p<0?'#f0a07a':''}
+MF.forEach(f=>{const el=$('#b_'+f);el.addEventListener('input',calcProfit);el.addEventListener('blur',()=>{const n=parseM(el.value);el.value=n?n.toLocaleString('vi-VN'):''})});
+function openBooking(b){editB=b||null;$('#fBooking').reset();$('#bTitle').textContent=b?'Sửa booking':'Booking mới';$('#bDel').hidden=!b;$('#bDel').textContent='Xoá booking';delete $('#bDel').dataset.arm;
+  fillCustSelect(b?b.cust:'');BF.forEach(f=>{const el=$('#b_'+f);if(el)el.value=b?.[f]??''});MF.forEach(f=>$('#b_'+f).value=b?.[f]?Number(b[f]).toLocaleString('vi-VN'):'');
+  $('#b_ppaid').value=b?.ppaid?'1':'';if(!b){$('#b_date').value=iso(today());$('#b_pax').value=2;$('#b_status').value='Đã cọc';$('#b_type').value=TYPES[0]}syncCustFields();calcProfit();openSheet($('#sBooking'))}
+$('#newBooking').onclick=()=>openBooking(null);
+$('#fBooking').onsubmit=async e=>{e.preventDefault();const cid=$('#b_cust').value;if(!cid){toast('Chị chọn hoặc thêm khách trước nhé');return}
+  const d={cust:cid};BF.forEach(f=>{const el=$('#b_'+f);d[f]=el.value.trim()});d.pnr=d.pnr.toUpperCase();d.pax=+d.pax||1;MF.forEach(f=>d[f]=parseM($('#b_'+f).value));d.ppaid=$('#b_ppaid').value==='1';d.updated=Date.now();
+  const c=customers[cid];const fb=$('#b_fb').value.trim(),zl=$('#b_zalo').value.trim();
+  const id=editB?editB.id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const btn=e.submitter;if(btn)btn.disabled=true;
+  if(await saveDoc('bookings',id,d)){if(c&&(fb!==(c.fb||'')||(zl&&zl!==(c.zalo||c.phone||''))))await saveDoc('customers',cid,{...c,fb,zalo:zl===c.phone?(c.zalo||''):zl});closeSheet($('#sBooking'));toast('Đã lưu booking')}
+  if(btn)btn.disabled=false};
+$('#bDel').onclick=async()=>{const b=$('#bDel');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bấm lần nữa để xoá';return}if(await delDoc('bookings',editB.id)){closeSheet($('#sBooking'));toast('Đã xoá booking')}};
+$('#bNewCust').onclick=()=>{fromBooking=true;openCust(null)};
+
+const CF=['name','call','phone','bday','fb','zalo','city','note'];
+function openCust(id){editC=id;$('#fCust').reset();$('#cTitle').textContent=id?customers[id].name:'Khách mới';$('#cDel').hidden=!id;$('#cDel').textContent='Xoá khách';delete $('#cDel').dataset.arm;
+  const c=id?customers[id]:{};CF.forEach(f=>$('#c_'+f).value=c[f]??'');if(!id){$('#c_call').value='chị'}
+  const pr=$('#cProfile');if(id){const a=custAgg(id);const yr=String(today().getFullYear());const yl=a.l.filter(b=>(b.date||'').startsWith(yr));const places=[...new Set(a.l.map(b=>b.dest).filter(Boolean))];
+    pr.innerHTML=`<div class="prof"><div class="kpi"><span>Chuyến năm ${yr}</span><b>${yl.length}</b></div><div class="kpi"><span>Chi năm ${yr}</span><b>${short(yl.reduce((s,b)=>s+(b.sell||0),0))}</b></div><div class="kpi"><span>Lãi năm ${yr}</span><b>${short(yl.reduce((s,b)=>s+profit(b),0))}</b></div><div class="kpi"><span>Tổng lãi</span><b>${short(a.pr)}</b></div></div>
+    ${places.length?`<p style="margin:0 0 8px"><b>Đã đi:</b> ${places.map(p=>`<span class="tag">${esc(p)}</span>`).join(' ')}</p>`:''}
+    ${a.l.length?`<div class="card scroll" style="margin-bottom:14px;padding:8px 12px"><table><tbody>${a.l.sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(b=>`<tr data-b="${esc(b.id)}"><td>${fmtD(b.date)}</td><td>${esc(b.service)}</td><td class="n">${money(b.sell)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+    pr.querySelectorAll('[data-b]').forEach(r=>r.onclick=()=>{closeSheet($('#sCust'));openBooking(bookings.find(b=>b.id===r.dataset.b))})}else pr.innerHTML='';
+  openSheet($('#sCust'))}
+$('#addCust').onclick=()=>{fromBooking=false;openCust(null)};
+$('#fCust').onsubmit=async e=>{e.preventDefault();const d={};CF.forEach(f=>d[f]=$('#c_'+f).value.trim());if(!d.name)return;
+  const id=editC||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(await saveDoc('customers',id,d)){toast('Đã lưu khách');const back=fromBooking;fromBooking=false;closeSheet($('#sCust'));if(back){fillCustSelect(id);syncCustFields()}}};
+$('#cDel').onclick=async()=>{const b=$('#cDel');if(bookings.some(x=>x.cust===editC)){toast('Khách còn booking, xoá booking trước nhé');return}if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bấm lần nữa để xoá';return}if(await delDoc('customers',editC)){closeSheet($('#sCust'));toast('Đã xoá khách')}};
+
+/* ---- lưu vào Google Sheet ---- */
+const DEMO=API.startsWith('__');
+const DM={customers:[{id:'c1',name:'Nguyễn Thu Trang',call:'chị',phone:'0912 000 111',bday:'1990-12-02',city:'Hà Nội',fb:'',zalo:'',note:'Thích resort yên tĩnh, đi cùng 2 bé'},{id:'c2',name:'Lê Minh Anh',call:'chị',phone:'0988 000 222',bday:'1987-03-15',city:'Hà Nội',fb:'',zalo:'',note:''},{id:'c3',name:'Phạm Quốc Huy',call:'anh',phone:'0903 000 333',bday:'',city:'TP.HCM',fb:'',zalo:'',note:'Hay đi công tác Úc'}],bookings:[]};
+(()=>{const t=today(),f=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return iso(d)};
+DM.bookings=[{id:'b1',cust:'c1',date:f(-5),service:'Regent Phú Quốc 3N2Đ – Pool Villa',type:'Resort / Khách sạn',dest:'Phú Quốc',channel:'Threads',source:'Vietrend',pax:'4',status:'Đã cọc',net:'38000000',sell:'42500000',comm:'0',paid:'20000000',pdue:f(2),ppaid:'false',ci:f(3),co:f(5),code:'RPQ88231',dDate:f(3),dTime:'07:15',dFlight:'VN1233',rDate:f(5),rTime:'18:40',rFlight:'VN1240',pnr:'KQ7XZP'},
+{id:'b2',cust:'c2',date:f(-12),service:'Vé thương gia Hà Nội – Paris',type:'Vé máy bay',dest:'Châu Âu',channel:'Inbox Hà',source:'Nguồn điểm VNA',pax:'2',status:'Đã thanh toán đủ',net:'96000000',sell:'108000000',comm:'4000000',paid:'108000000',ppaid:'true',dDate:f(20),dTime:'23:55',dFlight:'VN19'},
+{id:'b3',cust:'c3',date:f(-2),service:'Visa Úc du lịch',type:'Visa',dest:'Úc',channel:'Khách cũ quay lại',source:'Agent visa',pax:'1',status:'Đã cọc',net:'3200000',sell:'4500000',comm:'0',paid:'2000000',pdue:f(6),ppaid:'false'},
+{id:'b4',cust:'c1',date:f(-40),service:'Hilton Quang Hanh Onsen 2N1Đ',type:'Resort / Khách sạn',dest:'Quảng Ninh',channel:'Zalo group',source:'Must Go',pax:'4',status:'Hoàn tất',net:'7200000',sell:'8400000',comm:'0',paid:'8400000',ppaid:'true'}]})();
+async function api(o){if(DEMO){await new Promise(r=>setTimeout(r,150));if(o.op==='load')return{ok:true,data:JSON.parse(JSON.stringify(DM))};return{ok:true}}
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({...o,pin:PIN})});return await r.json()}
+const NUM=['net','sell','comm','paid','pax','updated'];
+function normB(b){const o={...b};NUM.forEach(k=>o[k]=Number(o[k])||0);o.ppaid=o.ppaid==='true'||o.ppaid===true;return o}
+function apply(col,id,data){if(col==='customers'){if(data)customers[id]={...data};else delete customers[id]}else{bookings=bookings.filter(b=>b.id!==id);if(data)bookings.push(normB({...data,id}))}}
+async function saveDoc(col,id,data){const prev=col==='customers'?customers[id]:bookings.find(b=>b.id===id);
+  try{const r=await api({op:'save',col,id,data});if(!r.ok)throw new Error(r.err);apply(col,id,data);render();return true}
+  catch(e){if(String(e.message)==='pin'){showLock('Mã PIN đã đổi, chị nhập lại nhé');return false}toast('Lưu chưa được, chị kiểm tra mạng rồi thử lại nhé');return false}}
+async function delDoc(col,id){try{const r=await api({op:'del',col,id});if(!r.ok)throw new Error(r.err);apply(col,id,null);render();return true}catch{toast('Xoá chưa được, chị thử lại nhé');return false}}
+async function load(quiet){if(!quiet)status('Đang tải sổ…');
+  try{const r=await api({op:'load'});
+    if(!r.ok){if(r.err==='setpin')return showLock('Lần đầu dùng: chị đặt mã PIN 6 số cho sổ',true);if(r.err==='pin'){try{localStorage.removeItem('sb_pin')}catch(e){};return showLock(PIN?'Sai mã PIN, chị nhập lại nhé':'Nhập mã PIN 6 số để mở sổ')}if(r.err==='locked')return showLock('Nhập sai nhiều lần, chị đợi 10 phút rồi thử lại');throw new Error(r.err)}
+    customers={};r.data.customers.forEach(c=>{const{id,...rest}=c;customers[id]=rest});bookings=r.data.bookings.map(normB);
+    if(r.sheet){$('#sheetLink').href=r.sheet;$('#sheetLink').hidden=false}
+    $('#lock').classList.remove('on');status(DEMO?'Bản xem thử – dữ liệu mẫu, chưa lưu thật.':'');render()}
+  catch(e){$('#lock').classList.remove('on');status('Chưa tải được sổ – chị kiểm tra mạng rồi bấm “↻ Tải lại”.')}}
+let firstPin=false;
+function showLock(msg,setNew){firstPin=!!setNew;$('#lock').classList.add('on');$('#lockMsg').textContent=msg;$('#fPin').hidden=false;$('#pinErr').textContent='';$('#pin').value='';setTimeout(()=>$('#pin').focus(),50)}
+$('#fPin').onsubmit=e=>{e.preventDefault();const v=$('#pin').value.trim();if(!/^\d{6}$/.test(v)){$('#pinErr').textContent='Mã gồm đúng 6 chữ số';return}PIN=v;try{localStorage.setItem('sb_pin',v)}catch(e){};$('#lockMsg').textContent='Đang mở sổ…';$('#fPin').hidden=true;load()};
+$('#reload').onclick=()=>load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PIN&&!$('#lock').classList.contains('on'))load(true)});
+render();
+if(PIN)load();else load();
+}
+</script>
+</body>
+</html>
