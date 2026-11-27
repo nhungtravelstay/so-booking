@@ -138,7 +138,7 @@ legend{font-weight:600;color:var(--wine);padding:0 6px;font-size:15px}
         <div id="rems"></div>
       </div>
       <div class="card">
-        <h2>Dòng tiền 6 tháng</h2>
+        <h2>Dòng tiền theo tháng</h2>
         <div class="bars" id="flow"></div>
         <div class="legend"><span><i style="background:var(--wineBg)"></i>Doanh thu</span><span><i style="background:var(--gold)"></i>Lãi</span></div>
       </div>
@@ -227,6 +227,7 @@ legend{font-weight:600;color:var(--wine);padding:0 6px;font-size:15px}
 <script>
 {
 const API="__API__";
+const START="2026-11";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TYPES=["Resort / Khách sạn","Vé máy bay","Vé điểm thưởng VNA","Visa","Phòng chờ sân bay","Thẻ Lotusmiles","Voucher / Combo","Khác"];
 const CHANNELS=["Threads","Facebook cá nhân","Fanpage","Group Facebook","TikTok","Zalo group","Zalo cá nhân","Khách cũ quay lại","Khách giới thiệu","Inbox Hà","Xiaohongshu"];
@@ -269,7 +270,7 @@ function monthStats(k){const list=bookings.filter(b=>ym(b.date)===k&&live(b));co
   bookings.filter(b=>live(b)&&!b.ppaid&&b.net).forEach(b=>s.due+=b.net);return{list,s}}
 function kpiHTML(s,withDue){return `<div class="kpi main"><span>Doanh thu</span><b>${short(s.rev)}</b></div><div class="kpi"><span>Lãi</span><b>${short(s.pr)}</b></div><div class="kpi"><span>Khách đã trả</span><b>${short(s.paid)}</b></div><div class="kpi"><span>Khách còn nợ</span><b>${short(s.owe)}</b></div>`+(withDue?`<div class="kpi"><span>Chưa trả đối tác (tất cả)</span><b style="color:var(--warn)">${short(s.due)}</b></div>`:'')}
 function renderHome(){const k=ym(iso(today()));const{s}=monthStats(k);$('#homeMonth').textContent=ymLabel(k);$('#homeCount').textContent=s.n+' booking';$('#kpis').innerHTML=kpiHTML(s,true);
-  const ks=[];const d=today();d.setDate(1);for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ks.push(iso(x).slice(0,7))}
+  const ks=[];const d=today();d.setDate(1);for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);const k=iso(x).slice(0,7);if(k>=START)ks.push(k)}
   const data=ks.map(k=>monthStats(k).s);const max=Math.max(1,...data.map(x=>x.rev));
   $('#flow').innerHTML=ks.map((k,i)=>`<div class="bar"><span>T${Number(k.slice(5))}/${k.slice(2,4)}</span><div class="t"><i style="width:${data[i].rev/max*100}%"></i><i class="p" style="width:${Math.max(0,data[i].pr)/max*100}%"></i></div><em>${short(data[i].rev)} · lãi ${short(data[i].pr)}</em></div>`).join('');
   renderRems()}
